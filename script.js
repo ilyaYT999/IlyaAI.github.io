@@ -249,3 +249,4 @@ $("#settingsModal").addEventListener("click", event => {
 });
 $("#menuButton").addEventListener("click", () => $("#sidebar").classList.toggle("open"));
 loadChats();
+if (!state.chats.length) startNewChat();
