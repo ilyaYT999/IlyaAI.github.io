@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c12">
+  <meta name="description" content="IlyaAI — персональный AI-ассистент, созданный Ilya.">
+  <title>IlyaAI — Created by Ilya</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="IlyaAI home">
+        <span class="brand-mark">I<span>.</span></span>
+        <span class="brand-name">Ilya<span>AI</span></span>
+      </a>
+      <button class="new-chat" id="newChat"><span>＋</span> Новый чат</button>
+      <div class="side-label">ТВОИ ДИАЛОГИ</div>
+      <div class="history-list" id="historyList">
+        <div class="history-empty">Здесь появятся твои чаты</div>
+      </div>
+      <div class="sidebar-bottom">
+        <button class="side-action" id="settingsButton"><span>⚙</span> Настройки</button>
+        <div class="creator-card">
+          <div class="creator-avatar">I</div>
+          <div><strong>Created by Ilya</strong><small>Независимый проект</small></div>
+          <span class="creator-dot"></span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menuButton" aria-label="Открыть меню">☰</button>
+        <div class="topbar-title"><span class="status-dot"></span> IlyaAI <span class="version">BETA</span></div>
+        <button class="profile-button" id="topSettings" aria-label="Настройки">I</button>
+      </header>
+
+      <section class="chat-area">
+        <div class="welcome" id="welcome">
+          <div class="welcome-orb"><span>I</span><i></i></div>
+          <div class="eyebrow"><span></span> ТВОЙ AI-ПРОСТРАНСТВО</div>
+          <h1>Привет! Я <span>IlyaAI.</span></h1>
+          <p>Идеи, вопросы, код и просто интересные разговоры.<br class="desktop-break"> Давай создадим что-нибудь классное.</p>
+          <div class="suggestions">
+            <button class="suggestion" data-prompt="Придумай необычную идею для моего проекта"> <span>✦</span><b>Найти идею</b><small>Для нового проекта</small></button>
+            <button class="suggestion" data-prompt="Помоги разобраться с JavaScript и приведи простой пример"> <span>⌘</span><b>Помочь с кодом</b><small>Объяснить понятным языком</small></button>
+            <button class="suggestion" data-prompt="Расскажи интересный факт, который меня удивит"> <span>◈</span><b>Удиви меня</b><small>Чем-нибудь интересным</small></button>
+          </div>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite"></div>
+        <div class="composer-wrap">
+          <form class="composer" id="chatForm">
+            <textarea id="promptInput" rows="1" placeholder="Напиши сообщение IlyaAI..." aria-label="Сообщение"></textarea>
+            <div class="composer-bottom">
+              <div class="composer-hint"><span class="sparkle">✦</span> Бесплатная модель <span class="model-pill">OpenRouter</span></div>
+              <button class="send-button" id="sendButton" type="submit" aria-label="Отправить сообщение"><span>➤</span></button>
+            </div>
+          </form>
+          <p class="disclaimer">IlyaAI может ошибаться. Проверяй важную информацию.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="modal-head"><div><div class="eyebrow">ПОДКЛЮЧЕНИЕ</div><h2 id="settingsTitle">Настройки IlyaAI</h2></div><button class="icon-button" id="closeSettings" aria-label="Закрыть">×</button></div>
+      <label for="workerUrl">Адрес Cloudflare Worker</label>
+      <input id="workerUrl" type="url" placeholder="https://your-worker.your-subdomain.workers.dev">
+      <p class="settings-note">Вставь публичный адрес своего Worker. API-ключ OpenRouter сюда вводить не нужно — он хранится в Cloudflare Secrets.</p>
+      <button class="save-button" id="saveSettings">Сохранить адрес</button>
+      <p class="save-status" id="saveStatus" role="status"></p>
+    </section>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
