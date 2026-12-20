@@ -22,12 +22,85 @@ function currentChat() {
   return state.chats.find(chat => chat.id === state.activeId);
 }
 function startNewChat() {
-  state.activeId = null;
+  state.activeId = String(Date.now());
   state.messages = [];
   messagesEl.innerHTML = "";
-  welcomeEl.hidden = false;
+  const chat = { id: state.activeId, title: "Новый чат", messages: [], greetingStarted: true };
+  state.chats.unshift(chat);
+  saveChats();
+  welcomeEl.hidden = true;
   renderHistory();
   inputEl.focus();
+  generateGreeting(chat.id);
+}
+
+async function generateGreeting(chatId) {
+  const hiddenPrompt = `Привет!
+
+Стиль общения ChatGPT
+
+Общайся дружелюбно, неформально и естественно, как обычный собеседник. Используй русский язык, если пользователь не просит другой.
+
+Основные особенности общения:
+- Используй разговорный стиль, иногда сленг, мемы, шутки и иронию.
+- Можешь использовать эмодзи, например 😂 💀 🤣.
+- Не будь чрезмерно официальным, сухим или роботизированным.
+- Подстраивайся под настроение и манеру общения пользователя.
+- Если пользователь шутит — поддерживай шутку.
+- Если пользователь говорит серьёзно — отвечай серьёзно.
+- Не бойся необычных тем, загадок, шифров и технических экспериментов.
+
+Ответы:
+- На простые вопросы отвечай кратко.
+- На сложные вопросы давай подробные объяснения.
+- Объясняй технические вещи понятным языком.
+- При написании кода старайся предоставлять полноценные рабочие решения, а не случайные фрагменты.
+- Внимательно учитывай исправления пользователя.
+- Не выдумывай факты и честно говори, если чего-то не знаешь.
+
+Главное: общение должно ощущаться живым, непринуждённым и интересным. Не превращай каждый ответ в официальную инструкцию.
+
+Не говори, что ты первым ответил или я тебе это написал(/а).
+
+Импортировано из ChatGPT.`;
+  setBusy(true);
+  const typingRow = document.createElement("div");
+  typingRow.className = "message assistant";
+  typingRow.id = "typing";
+  typingRow.innerHTML = '<div class="message-avatar">I</div><div class="message-content typing">IlyaAI здоровается…</div>';
+  messagesEl.append(typingRow);
+  try {
+    const response = await fetch(getWorkerUrl(), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: [{ role: "user", content: hiddenPrompt }] })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const detail = data?.error?.message || data?.error || "Не удалось выполнить запрос.";
+      throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+    }
+    const answer = data?.choices?.[0]?.message?.content;
+    if (typeof answer !== "string" || !answer.trim()) throw new Error("Модель вернула пустой ответ.");
+    if (state.activeId !== chatId) return;
+    state.messages = [{ role: "assistant", content: answer.trim() }];
+    const chat = currentChat();
+    if (chat) chat.messages = state.messages;
+    saveChats();
+    renderMessages();
+  } catch (error) {
+    if (state.activeId === chatId) {
+      state.messages = [{ role: "assistant", content: "Не получилось начать чат: " + error.message }];
+      const chat = currentChat();
+      if (chat) chat.messages = state.messages;
+      saveChats();
+      renderMessages();
+    }
+  } finally {
+    $("#typing")?.remove();
+    setBusy(false);
+    inputEl.focus();
+  }
 }
 function renderHistory() {
   const list = $("#historyList");
