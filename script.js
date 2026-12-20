@@ -2,6 +2,7 @@ const $ = (selector) => document.querySelector(selector);
 const state = { messages: [], chats: [], busy: false, activeId: null };
 const STORAGE_KEY = "ilyaai_chats_v1";
 const WORKER_KEY = "ilyaai_worker_url";
+const DEFAULT_WORKER_URL = "https://steep-wave-d008.tatanatrusenkova185.workers.dev";
 
 const messagesEl = $("#messages");
 const welcomeEl = $("#welcome");
@@ -85,7 +86,7 @@ function setBusy(value) {
   sendButton.innerHTML = value ? "…" : "<span>➤</span>";
 }
 function getWorkerUrl() {
-  return (localStorage.getItem(WORKER_KEY) || "").trim().replace(/\/$/, "");
+  return (localStorage.getItem(WORKER_KEY) || DEFAULT_WORKER_URL).trim().replace(/\/$/, "");
 }
 function showSettings() {
   $("#workerUrl").value = getWorkerUrl();
@@ -162,7 +163,7 @@ $("#topSettings").addEventListener("click", showSettings);
 $("#closeSettings").addEventListener("click", () => { $("#settingsModal").hidden = true; });
 $("#saveSettings").addEventListener("click", () => {
   const value = $("#workerUrl").value.trim();
-  if (!/^https:\/\/[a-z0-9.-]+\.workers\.dev$/i.test(value)) {
+  if (!/^https:\/\/[a-z0-9.-]+\.workers\.dev\/?$/i.test(value)) {
     $("#saveStatus").textContent = "Введи полный адрес вида https://name.workers.dev";
     return;
   }
